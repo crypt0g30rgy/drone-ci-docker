@@ -1,12 +1,6 @@
 # kind: pipeline
-# type: docker
-# name: hello-world
-
-# steps:
-#   - name: say-hello
-#     image: alpine:latest
-#     commands:
-#       - echo "Hello, world from Docker Drone CI!"
+# type: docker # Easily switchable context/type [docker,kubernetes]
+# name: hello-world 
 
 kind: pipeline
 type: kubernetes
@@ -16,7 +10,7 @@ steps:
   - name: start-hello
     image: alpine:latest
     commands:
-      - echo "Hello, world from Kubernetes rone CI!"
+      - echo "Hello, world from Drone CI!"
 
   - name: compute-version
     image: alpine/git
@@ -49,4 +43,4 @@ steps:
   - name: end-hello
     image: alpine:latest
     commands:
-      - echo "Hello, world from Kubernetes rone CI!"
+      - echo "Good Bye, from Drone CI!"
