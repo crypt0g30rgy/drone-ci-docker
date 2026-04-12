@@ -6,14 +6,47 @@
 #   - name: say-hello
 #     image: alpine:latest
 #     commands:
-#       - echo "Hello, world from Drone CI!"
+#       - echo "Hello, world from Docker Drone CI!"
 
 kind: pipeline
 type: kubernetes
 name: hello-world
 
 steps:
-  - name: say-hello
+  - name: start-hello
     image: alpine:latest
     commands:
-      - echo "Hello, world from Drone CI!"
+      - echo "Hello, world from Kubernetes rone CI!"
+
+  - name: compute-version
+    image: alpine/git
+    commands:
+      # Ensure tags are available
+      - git fetch --tags
+
+      # Base version from latest tag (fallback to 0.0.0)
+      - VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "0.0.0")
+
+      # Detect if we're exactly on a tag
+      - EXACT=$(git describe --tags --exact-match 2>/dev/null || true)
+
+      # If not on a tag → append commit + build number
+      - |
+        if [ -z "$EXACT" ]; then
+          COMMITS=$(git rev-list ${VERSION}..HEAD --count 2>/dev/null || echo "0")
+          VERSION="$VERSION-dev.${DRONE_BUILD_NUMBER}"
+        fi
+
+      - echo "VERSION=$VERSION"
+      - echo "$VERSION" > .version
+
+  - name: use-version
+    image: alpine
+    commands:
+      - VERSION=$(cat .version)
+      - echo "Computed version: $VERSION"
+
+  - name: end-hello
+    image: alpine:latest
+    commands:
+      - echo "Hello, world from Kubernetes rone CI!"
